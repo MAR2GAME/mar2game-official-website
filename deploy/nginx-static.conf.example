@@ -1,0 +1,28 @@
+# Merge this into the existing mar2game.com server block after testing.
+# Keep the existing TLS, HSTS and ACME challenge locations.
+root /www/wwwroot/mar2game-official-website-current;
+index index.html;
+
+location / {
+    try_files $uri $uri/ /index.html;
+}
+
+location = /index.php { return 301 /; }
+location = /index.php/ { return 301 /; }
+location = /index.php/380-2 { return 301 /index.php/380-2/; }
+
+location = /index.php/380-2/ {
+    try_files /index.html =404;
+}
+
+location = /index.php/feed/ {
+    default_type application/rss+xml;
+    try_files /feed.xml =404;
+}
+
+location = /index.php/comments/feed/ {
+    default_type application/rss+xml;
+    try_files /comments-feed.xml =404;
+}
+
+location ~ \.php(?:$|/) { return 404; }

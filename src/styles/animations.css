@@ -1,0 +1,58 @@
+html.motion-enabled [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 2.5rem, 0);
+  transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.motion-enabled [data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html.motion-enabled [data-reveal="from-top"] {
+  transform: translate3d(0, -4rem, 0);
+}
+
+html.motion-enabled [data-reveal="from-left"] {
+  transform: translate3d(-4rem, 0, 0);
+}
+
+html.motion-enabled [data-reveal="from-left-top"] {
+  transform: translate3d(-3.125rem, -12.5rem, 0);
+  transition-duration: 1.5s;
+}
+
+html.motion-enabled [data-reveal="from-right"] {
+  transform: translate3d(4rem, 0, 0);
+}
+
+html.motion-enabled .hero__copy h1[data-reveal],
+html.motion-enabled .hero__copy p[data-reveal],
+html.motion-enabled .hero__icons img[data-reveal] {
+  transform: translate3d(0, 12.5rem, 0);
+}
+
+html.motion-enabled .hero__copy h1[data-reveal].is-visible {
+  transform: translate3d(0, 0, 0);
+}
+
+html.motion-enabled .hero__copy p[data-reveal].is-visible,
+html.motion-enabled .hero__icons img[data-reveal].is-visible {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

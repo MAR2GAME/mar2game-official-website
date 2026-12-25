@@ -1,0 +1,21 @@
+:root {
+  --color-bg: #0d0d0d;
+  --color-panel: #111216;
+  --color-white: #ffffff;
+  --color-muted: #9c9c9c;
+  --color-faint: #73747b;
+  --color-line: rgba(255, 255, 255, 0.18);
+  --content-width: 1180px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --space-6: 5rem;
+  --space-7: 8rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-body: 'Urbanist', 'Figtree', Arial, sans-serif;
+  --font-display: 'Figtree', Arial, sans-serif;
+}
