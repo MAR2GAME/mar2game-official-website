@@ -10,7 +10,7 @@ const links = [
   { label: 'Home', to: '/' },
   { label: 'Publishing', to: '/#Publishing-hint' },
   { label: 'Games', to: '/#games-hint' },
-  { label: 'Blog', to: '/index.php/380-2/' },
+  { label: 'Blog', to: '/blog/' },
   { label: 'About', to: '/#about-hint' }
 ]
 
