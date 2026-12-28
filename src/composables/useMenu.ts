@@ -5,12 +5,10 @@ export function useMenu() {
 
   function openMenu() {
     isOpen.value = true
-    document.body.classList.add('menu-is-open')
   }
 
   function closeMenu() {
     isOpen.value = false
-    document.body.classList.remove('menu-is-open')
   }
 
   function toggleMenu() {

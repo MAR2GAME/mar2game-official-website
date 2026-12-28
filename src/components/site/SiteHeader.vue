@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { onUnmounted } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useMenu } from '../../composables/useMenu'
 
 const { isOpen, toggleMenu, closeMenu } = useMenu()
+const menuRef = ref<HTMLElement | null>(null)
+const toggleRef = ref<HTMLButtonElement | null>(null)
 
 const links = [
   { label: 'Home', to: '/' },
@@ -13,11 +15,27 @@ const links = [
 ]
 
 function handleKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && isOpen.value) closeMenu()
+  if (event.key !== 'Escape' || !isOpen.value) return
+  closeMenu()
+  toggleRef.value?.focus({ preventScroll: true })
 }
 
-window.addEventListener('keydown', handleKeydown)
-onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
+function closeIfOutside(event: Event) {
+  if (isOpen.value && event.target instanceof Node && !menuRef.value?.contains(event.target)) {
+    closeMenu()
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeydown)
+  window.addEventListener('pointerdown', closeIfOutside)
+  window.addEventListener('focusin', closeIfOutside)
+})
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('pointerdown', closeIfOutside)
+  window.removeEventListener('focusin', closeIfOutside)
+})
 </script>
 
 <template>
@@ -25,26 +43,25 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
     <nav class="desktop-nav" aria-label="Main navigation">
       <a v-for="link in links" :key="link.label" :href="link.to">{{ link.label }}</a>
     </nav>
-    <button
-      class="menu-toggle"
-      type="button"
-      :aria-expanded="isOpen"
-      aria-controls="site-navigation"
-      aria-label="Toggle navigation"
-      @click="toggleMenu"
-    >
-      <span></span><span></span><span></span>
-    </button>
+    <div ref="menuRef" class="menu">
+      <button
+        ref="toggleRef"
+        class="menu-toggle"
+        type="button"
+        :aria-expanded="isOpen"
+        aria-controls="site-navigation"
+        aria-label="Toggle navigation"
+        @click="toggleMenu"
+      >
+        <span></span><span></span><span></span>
+      </button>
 
-    <Transition name="menu-fade">
-      <div v-if="isOpen" id="site-navigation" class="menu-panel" role="dialog" aria-modal="true">
-        <button class="menu-close" type="button" aria-label="Close navigation" @click="closeMenu">×</button>
-        <nav aria-label="Main navigation">
+      <Transition name="menu-fade">
+        <nav v-show="isOpen" id="site-navigation" class="menu-panel" aria-label="Main navigation">
           <a v-for="link in links" :key="link.label" :href="link.to" @click="closeMenu">{{ link.label }}</a>
         </nav>
-        <div class="menu-panel__footer">Happiness the World™</div>
-      </div>
-    </Transition>
+      </Transition>
+    </div>
   </header>
 </template>
 
@@ -80,11 +97,9 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
   color: var(--color-white);
 }
 
-.menu-toggle,
-.menu-close {
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+.menu {
+  position: relative;
+  margin-left: clamp(2rem, 3.5vw, 4.5rem);
   pointer-events: auto;
 }
 
@@ -93,7 +108,9 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
   gap: 0.45rem;
   width: 3rem;
   padding: 0.4rem;
-  margin-left: clamp(2rem, 3.5vw, 4.5rem);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 .menu-toggle span {
@@ -103,54 +120,46 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 }
 
 .menu-panel {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(6rem, 14vw, 9rem) clamp(1.5rem, 6vw, 6rem) 2rem;
-  background: #07080a;
-  pointer-events: auto;
-}
-
-.menu-close {
   position: absolute;
-  top: 1.7rem;
-  right: clamp(1.25rem, 4vw, 3.5rem);
-  font-size: 3rem;
-  line-height: 1;
+  top: calc(100% + 0.5rem);
+  right: 1rem;
+  width: min(11.5rem, calc(100vw - 2.5rem));
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0.5rem 0 0.75rem;
+  border-radius: 10px;
+  background: var(--color-white);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  color: #000;
+  font: 400 1rem/1.5 'Microsoft YaHei', system-ui, sans-serif;
+  text-align: left;
 }
 
-.menu-panel nav {
-  display: grid;
-  gap: 0.15rem;
+.menu-panel a {
+  display: block;
+  padding: 0.75rem 1.625rem 0.75rem 1rem;
 }
 
-.menu-panel nav a {
-  width: fit-content;
-  font-size: clamp(3rem, 9vw, 8rem);
-  font-weight: 500;
-  letter-spacing: -0.07em;
-  line-height: 0.98;
+.menu-panel a:hover,
+.menu-panel a:focus-visible {
+  background: #f2f4f7;
 }
 
-.menu-panel nav a:hover {
-  color: var(--color-muted);
-}
-
-.menu-panel__footer {
-  color: var(--color-muted);
-  font-size: 0.95rem;
+.menu-panel a:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -2px;
 }
 
 .menu-fade-enter-active,
 .menu-fade-leave-active {
-  transition: opacity 250ms ease;
+  transition: opacity 250ms ease, transform 300ms var(--ease-out);
+  transform-origin: top right;
 }
 
 .menu-fade-enter-from,
 .menu-fade-leave-to {
   opacity: 0;
+  transform: translateY(-0.5rem) scale(0.98);
 }
 
 @media (max-width: 700px) {
@@ -162,7 +171,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
     display: none;
   }
 
-  .menu-toggle {
+  .menu {
     margin-left: 0;
   }
 }
